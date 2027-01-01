@@ -9,7 +9,7 @@ The design rule is that facts stay out of the weights. Rates, clause text, formu
 
 **Replaced.** Checked on 1 January 2027 at commit `0d3362e`.
 
-- **Last work:** 16 October 2026, on the router. On 17 October 2026 the project was marked here as superseded by `cerebrum-slm-pub`.
+- **Last work:** 16 October 2026, on the router. On 17 October 2026 the open pull requests (#24, #74, #76, #77) were closed with the comment "superseded by cerebrum-slm-pub; repo retiring".
 - **CI:** red on `main` at `0d3362e`. One test, in `tests/router/test_slm_ingest_1015.py`, looks up an older commit, and the workflow fetched only the newest one. The workflow now fetches the full history (`fetch-depth: 0`). The runs of 15 and 16 October 2026 on `main` are marked failed because GitHub did not start the jobs, so they say nothing about the code.
 - **Local check on 1 January 2027** (Python 3.13): in a full clone the gates are green and all 594 tests pass. In a shallow clone that one test fails.
 - **Deployment:** none.
@@ -84,7 +84,7 @@ Data files used by the training scripts, the gates and the tests are under `data
 
 ## Repository gates
 
-`python -m gates.run` runs six checks and then plants known faults in a temporary folder to prove that the checks catch them.
+`python -m gates.run` runs six checks. It then plants known faults in a temporary folder to prove that three of them (no hardwiring, the split and the blind-set seal) catch them.
 
 1. **Raw archive.** The dataset archive must match the hash in `data/raw/SHA256SUMS`.
 2. **No hardwiring.** `src/` may not contain a probe id or a domain name taken from the sealed evaluation records, and may not contain a word list (a list assigned to a name such as `domains`, `brands`, `sites` or `probe_ids`, or any other list or tuple of eight or more strings). An `__all__` list of Python names is allowed, and so is a single-word domain label such as `governance`. A training pair whose text is also in the sealed evaluation set fails. The list of names is built at run time from `data/eval/**` and the evaluation-only records in the raw archive; it is not stored in `src/`.
@@ -118,13 +118,13 @@ Without `--config`, `train_lora.py` uses the older rank-8 settings in `configs/l
 ## Posture client
 
 ```python
-# PYTHONPATH=src
+# run from the repository root with PYTHONPATH=src:.
 from posture_model import sample_posture
 
-reply = sample_posture("question text", fork_context="")   # needs TINKER_API_KEY and the tinker package
+reply = sample_posture("question text", fork_context="")   # needs TINKER_API_KEY
 ```
 
-`fork_context` is a required keyword. Pass an empty string when retrieval found nothing. When `allowed_formula_ids` is given, a formula id outside that set is removed from the reply. Details: `docs/serve/LOAD_AND_SAMPLE.md`. Example outputs: `docs/serve/transcripts-epoch2.md`.
+The client uses the `tinker` Python package when it is installed, and plain HTTP when it is not. `fork_context` is a required keyword. Pass an empty string when retrieval found nothing. When `allowed_formula_ids` is given, a formula id outside that set is removed from the reply. Details: `docs/serve/LOAD_AND_SAMPLE.md`. Example outputs: `docs/serve/transcripts-epoch2.md`.
 
 ## Configuration
 
@@ -134,7 +134,7 @@ reply = sample_posture("question text", fork_context="")   # needs TINKER_API_KE
 | `ROUTER_TEACHER_API_KEY` | `scripts/router/teacher_label.py`, as the second key name it looks for |
 | `CF_ACCOUNT_ID`, `CF_API_TOKEN` | the zero-shot baseline workflow only |
 
-Model and run settings are JSON files in `configs/`: `configs/lora/` (adapters), `configs/router/` (labels, sealed sets, run settings), `configs/serve/` (pinned checkpoints), `configs/model/` (base model). Real training and sampling also need the `tinker` Python package, which is not in `requirements.txt`.
+Model and run settings are JSON files in `configs/`: `configs/lora/` (adapters), `configs/router/` (labels, sealed sets, run settings), `configs/serve/` (pinned checkpoints), `configs/model/` (base model). Training, router scoring and the evaluation commands also need the `tinker` Python package, which is not in `requirements.txt`. The posture client can run without it.
 
 ## Layout
 
