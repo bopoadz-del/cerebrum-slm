@@ -10,8 +10,8 @@ The design rule is that facts stay out of the weights. Rates, clause text, formu
 **Replaced.** Checked on 1 January 2027 at commit `0d3362e`.
 
 - **Last work:** 16 October 2026, on the router. On 17 October 2026 the project was marked here as superseded by `cerebrum-slm-pub`.
-- **CI:** red on `main`. The runs of 15 and 16 October 2026 are marked failed because GitHub did not start the jobs, so they say nothing about the code. The last run that did execute on `main`, on 10 October 2026 at commit `910f3e0`, passed with 558 tests.
-- **Local check on 1 January 2027** (Python 3.13): the gates are green. 593 tests passed and 1 failed. The failing test, in `tests/router/test_slm_ingest_1015.py`, looks up an older commit, so it fails in a shallow clone and passes in a full clone. CI uses a shallow checkout (`.github/workflows/ci.yml` sets no `fetch-depth`), and the same test failed there on a branch on 16 October 2026. CI stays red until that is changed.
+- **CI:** red on `main` at `0d3362e`. One test, in `tests/router/test_slm_ingest_1015.py`, looks up an older commit, and the workflow fetched only the newest one. The workflow now fetches the full history (`fetch-depth: 0`). The runs of 15 and 16 October 2026 on `main` are marked failed because GitHub did not start the jobs, so they say nothing about the code.
+- **Local check on 1 January 2027** (Python 3.13): in a full clone the gates are green and all 594 tests pass. In a shallow clone that one test fails.
 - **Deployment:** none.
 
 ## Which version is which
